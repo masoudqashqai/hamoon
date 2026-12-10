@@ -1,5 +1,8 @@
 import { equipped, SPELLS, WEAPONS } from './player.js';
 
+import { itemIcon } from './art.js';
+import { version } from '../package.json';
+
 const CONTROLS = [
   [['↑', '←', '↓', '→'], 'Move and aim'], [['Space'], 'Dodge'],
   [['D'], 'Strike'], [['E'], 'Switch weapon'],
@@ -29,6 +32,7 @@ function playerObjective(game) {
   if (game.flags.won) return 'Inspect the carving in the north wall';
   if (game.flags.arenaLocked) return '';
   if (game.scene === 'desert') return game.flags.met ? 'Enter the mountain fissure' : 'Find the old man at the foot of the mountain';
+  if (!game.checkpoint && !game.collected.has('starter-sword')) return 'Pick up the shamshir at the foot of the stairs';
   if (!game.checkpoint) return 'Descend to the dry cistern';
   if (game.flags.gateOpen) return 'Cross the two-socket gate';
   const { keys } = game.player;
@@ -103,6 +107,12 @@ export function createInterface(root, game) {
     xp.querySelector('b').style.width = `${player.xp / player.xpNext * 100}%`;
     const weapon = equipped(player);
     gear.textContent = WEAPONS[weapon.kind].name;
+    for (const [label, name] of [[gear, weapon.kind === 'fist' ? '' : weapon.kind], [spell, player.spells[player.spellIndex] || ''], [flask, player.quick]]) {
+      if (label.dataset.icon === name) continue;
+      label.dataset.icon = name;
+      label.parentNode.querySelector('.item-icon')?.remove();
+      if (name) label.before(itemIcon(name));
+    }
     condition.textContent = weapon.durability === null ? '' : `${weapon.durability}/${WEAPONS[weapon.kind].durability}`;
     condition.classList.toggle('low', weapon.durability !== null && weapon.durability <= 5);
     const selected = player.spells[player.spellIndex];
@@ -143,10 +153,9 @@ export function createInterface(root, game) {
     end.replaceChildren(panel);
     if (mode === 'title') {
       panel.innerHTML = `
-        <div class="title-mark"><i></i><span>THE SALT DESERT</span></div>
-        <h1>HAMOON</h1>
         <div class="title-persian" lang="fa" dir="rtl">هامون</div>
-        <div class="title-rule"></div>`;
+        <h1>HAMOON</h1>
+        <div class="title-mark"><i></i><span>The Salt Desert</span><i></i></div>`;
     } else if (mode === 'dead') {
       panel.append(element('h2', '', game.flags.arenaLocked ? 'Claimed by the smoke' : 'You fell'));
       panel.append(element('p', 'menu-description', 'Your memories and keys return with you.'));
@@ -180,6 +189,7 @@ export function createInterface(root, game) {
       button.dataset.index = index;
       button.disabled = Boolean(row.disabled);
       const label = element('span', 'choice-label', row.label);
+      if (row.icon) button.append(itemIcon(row.icon));
       button.append(label);
       if (row.detail) button.append(element('span', 'choice-detail', row.detail));
       choices.append(button);
@@ -188,7 +198,7 @@ export function createInterface(root, game) {
     if (mode === 'title') {
       const footer = element('p', 'key-hint');
       footer.innerHTML = '<kbd>↑</kbd><kbd>↓</kbd> Select <span></span> <kbd>Enter</kbd> Confirm';
-      panel.append(footer);
+      end.append(footer, element('small', 'release-version', 'v' + version));
     } else if (mode === 'settings') {
       const footer = element('p', 'key-hint');
       footer.innerHTML = '<kbd>←</kbd><kbd>→</kbd> Adjust volume';

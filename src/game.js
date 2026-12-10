@@ -21,7 +21,7 @@ export class Game {
     this.saved = readSave();
     this.time = 0;
     this.mode = 'title';
-    this.selection = this.saved ? 0 : 1;
+    this.selection = this.saved ? 1 : 0;
     this.dialogue = null;
     this.notice = null;
     this.target = null;
@@ -38,6 +38,8 @@ export class Game {
     this.defeated = new Set(saved?.defeated);
     const position = saved?.position || this.world.spawn;
     this.player = createPlayer(position.x, position.y, saved?.progress);
+    // The first release equipped this same sword at the beginning of a journey.
+    for (const weapon of this.player.weapons) this.collected.add(weapon.id);
     if (this.player.hp <= 0) this.player.hp = this.player.maxHp;
     this.enemies = this.world.enemies.filter((enemy) => !this.defeated.has(enemy.id)).map(spawnEnemy);
     this.boss = this.world.boss && !this.flags.won
@@ -45,6 +47,7 @@ export class Game {
     if (this.boss) this.enemies.push(this.boss);
     this.projectiles = [];
     this.particles = [];
+    this.effects = [];
     this.cameraSnap = true;
     this.target = null;
     this.gateSequence = null;
@@ -63,14 +66,14 @@ export class Game {
     this.ending = Boolean(saved?.ending);
     if (!saved) {
       this.opening = 0;
-      Object.assign(this.player, { faceX: 1, faceY: 0 });
+      Object.assign(this.player, { faceX: Math.SQRT1_2, faceY: Math.SQRT1_2 });
       this.save();
     } else if (this.ending) {
       this.mode = 'complete';
       this.selection = 0;
     } else if (this.scene === 'desert' && !this.flags.met && !this.flags.awoke) {
       this.opening = 0;
-      Object.assign(this.player, { faceX: 1, faceY: 0 });
+      Object.assign(this.player, { faceX: Math.SQRT1_2, faceY: Math.SQRT1_2 });
     }
   }
 
@@ -92,6 +95,9 @@ export class Game {
 
   emit(name, data = {}) {
     this.audio.emit(name, data);
+    if (['sword-hit', 'axe-hit', 'fist-hit', 'fire-hit', 'ice-hit', 'weapon-break'].includes(name)) {
+      this.effects.push({ kind: name, x: data.x, y: data.y, age: 0 });
+    }
     if (name === 'weapon-low') this.tell('Weapon condition is low');
     if (name === 'weapon-break') this.tell('Weapon broke · E to cycle equipment');
     if (name === 'level-up') this.tell(`Level ${this.player.level} · maximum health, mana and damage increased`);
@@ -197,7 +203,7 @@ export class Game {
         break;
       }
       case 'item':
-        if (addItem(this, object.item, object.id) === false) break;
+        if (addItem(this, object.item, object.id, object.durability) === false) break;
         this.collected.add(object.id);
         this.emit('pickup');
         this.tell(`${object.name} acquired`);
@@ -278,6 +284,7 @@ export class Game {
     if (this.boss) this.enemies.push(this.boss);
     this.particles.length = 0;
     this.projectiles.length = 0;
+    this.effects.length = 0;
     this.deadTimer = 0;
     this.mode = 'play';
     resetPlayer(this, checkpoint.x, checkpoint.y);
@@ -314,6 +321,8 @@ export class Game {
       particle.life -= dt;
     }
     this.particles = this.particles.filter((p) => p.life > 0);
+    for (const effect of this.effects) effect.age += dt;
+    this.effects = this.effects.filter((effect) => effect.age < .42);
     if (this.frost && (this.frost.age += dt) > 1.1) this.frost = null;
     if (input.pressed('Escape')) { this.setMenu('pause'); return; }
     if (this.dialogue) {
@@ -392,7 +401,7 @@ export class Game {
       this.notice = null;
     }
     this.mode = mode;
-    this.selection = mode === 'title' && !this.saved ? 1 : 0;
+    this.selection = mode === 'title' && this.saved ? 1 : 0;
   }
 
   updateMenu(input) {
@@ -433,8 +442,8 @@ export class Game {
     const controls = () => this.submenu('controls');
     const player = this.player;
     if (this.mode === 'title') return [
-      { ...row('Continue', () => this.start(this.saved), this.saved?.scene === 'dungeon' ? 'Beneath the mountain' : 'The salt desert'), disabled: !this.saved },
       row('New game', () => this.saved ? this.setMenu('confirm') : this.start()),
+      { ...row('Continue', () => this.start(this.saved), this.saved?.scene === 'dungeon' ? 'Beneath the mountain' : 'The salt desert'), disabled: !this.saved },
       row('Audio', settings), row('Controls', controls),
     ];
     if (this.mode === 'confirm') return [row('Keep current journey', () => this.setMenu('title')), row('Start a new game', () => this.start())];
@@ -458,11 +467,11 @@ export class Game {
         const detail = `${data.damage} DMG · ${data.reach} REACH · ${data.startup.toFixed(2)}s WINDUP · ${data.recovery.toFixed(2)}s RECOVERY · ${weapon.durability}/${data.durability} CONDITION`;
         return { ...row(`${player.weaponIndex === index ? '● ' : ''}${data.name}`, () => {
           player.weaponIndex = index; this.emit('weapon-select'); this.save();
-        }, detail), disabled: weapon.durability <= 0 };
+        }, detail), icon: weapon.kind, disabled: weapon.durability <= 0 };
       });
-      const flasks = ['health', 'mana'].map((key) => row(`${player.quick === key ? '● ' : ''}${key === 'health' ? 'Health' : 'Mana'} flask`, () => {
+      const flasks = ['health', 'mana'].map((key) => ({ icon: key, ...row(`${player.quick === key ? '● ' : ''}${key === 'health' ? 'Health' : 'Mana'} flask`, () => {
         player.quick = key; this.save();
-      }, `×${player.flasks[key]}`));
+      }, `×${player.flasks[key]}`) }));
       return [...flasks, ...weapons, row('Back to game', () => this.setMenu('play'))];
     }
     if (this.mode === 'complete') return [row('Main menu', () => this.setMenu('title'))];

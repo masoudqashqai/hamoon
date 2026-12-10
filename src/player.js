@@ -40,9 +40,7 @@ export function equipped(player) {
 export function createPlayer(x, y, saved = {}) {
   const level = Math.max(1, saved.level ?? 1);
   const { maxHp, maxMana, xpNext } = stats(level);
-  const weapons = saved.weapons?.map((weapon) => ({ ...weapon })) ?? [
-    { id: 'starter-sword', kind: 'sword', durability: 18 },
-  ];
+  const weapons = saved.weapons?.map((weapon) => ({ ...weapon })) ?? [];
   const index = saved.weaponIndex ?? 0;
   const spells = saved.spells?.filter((spell) => SPELLS[spell]) ?? [];
 
@@ -86,7 +84,7 @@ export function resetPlayer(game, x, y) {
   return player;
 }
 
-export function addItem(game, kind, id) {
+export function addItem(game, kind, id, durability) {
   const player = game.player;
   if (kind === 'health' || kind === 'mana') {
     player.flasks[kind] += 1;
@@ -96,7 +94,7 @@ export function addItem(game, kind, id) {
   const itemId = id ?? `${kind}-${player.weapons.length + 1}`;
   if (player.weapons.some((weapon) => weapon.id === itemId)) return false;
   const wasUnarmed = equipped(player) === FISTS;
-  player.weapons.push({ id: itemId, kind, durability: WEAPONS[kind].durability });
+  player.weapons.push({ id: itemId, kind, durability: durability ?? WEAPONS[kind].durability });
   if (wasUnarmed) player.weaponIndex = player.weapons.length - 1;
   return true;
 }
@@ -230,10 +228,19 @@ function tryAction(game, code) {
   }
 }
 
-function connectedSwing(game, action) {
+// A strike travels from the weapon side across the facing direction.
+// Both contact detection and the animated blade sample this same sweep.
+export function swingOffset(action, elapsed = action.elapsed) {
+  const t = Math.max(0, Math.min(1, (elapsed - action.startup) / action.active));
+  const travel = t * t * (3 - 2 * t);
+  return WEAPONS[action.weapon].arc * (.5 - travel);
+}
+
+function connectedSwing(game, action, previous) {
   const player = game.player;
   const data = WEAPONS[action.weapon];
-  const facingCutoff = Math.cos(data.arc / 2);
+  const start = swingOffset(action, previous);
+  const end = swingOffset(action);
   const hand = handPosition(player, 'right', action);
   for (const enemy of game.enemies) {
     if (enemy.dead || enemy.hp <= 0 || action.struck.has(enemy)) continue;
@@ -241,7 +248,9 @@ function connectedSwing(game, action) {
     const dy = enemy.y - player.y;
     const distance = Math.hypot(dx, dy);
     if (distance > data.reach + (enemy.radius ?? 8)) continue;
-    if (distance > 10 && dx * action.faceX + dy * action.faceY < distance * facingCutoff) continue;
+    const offset = Math.atan2(dy * action.faceX - dx * action.faceY, dx * action.faceX + dy * action.faceY);
+    const margin = Math.asin(Math.min(1, (enemy.radius ?? 8) / Math.max(distance, 1)));
+    if (distance > 10 && (offset < end - margin || offset > start + margin)) continue;
     if (game.blocked(player.x + dx * 0.56, player.y + dy * 0.56, 1)) continue;
     action.struck.add(enemy);
     const result = game.hitEnemy(enemy, damageFor(player, data.damage), {
@@ -274,7 +283,7 @@ function releaseSpell(game, action) {
     vx: action.faceX * spell.speed, vy: action.faceY * spell.speed,
     life: spell.range / spell.speed, damage: damageFor(player, spell.damage),
   });
-  game.burst(hand.x, hand.y, spell.color, 9);
+  game.burst(hand.x, hand.y - 17, spell.color, 9);
   game.emit(`${action.spell}-cast`, { x: hand.x, y: hand.y });
 }
 
@@ -309,7 +318,7 @@ function updateProjectiles(game, dt) {
       impact = true;
     }
     if (impact) {
-      game.burst(shot.x, shot.y, spell.color, 10);
+      game.burst(shot.x, shot.y - 17, spell.color, 10);
       game.emit(`${shot.kind}-hit`, { x: shot.x, y: shot.y });
     }
     if (impact || shot.life <= 0) game.projectiles.splice(index, 1);
@@ -323,7 +332,7 @@ function updateAction(game, dt) {
   const previous = action.elapsed;
   action.elapsed += dt;
   if (action.kind === 'melee' && action.elapsed >= action.startup && previous <= action.startup + action.active) {
-    connectedSwing(game, action);
+    connectedSwing(game, action, previous);
   }
   if (!action.fired && action.elapsed >= action.startup) {
     action.fired = true;

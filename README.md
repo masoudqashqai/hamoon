@@ -2,9 +2,11 @@
 
 [Play HAMOON](https://masoudqashqai.github.io/hamoon/)
 
-Hamoon wakes at the edge of a salt flat with a chipped mask and a worn sword. Beneath the mountain, two passages lead from a dry cistern to the keys of a sealed door. Learn what the stone remembers before you face دودزاد.
+Hamoon wakes at the edge of a salt flat with a chipped mask and empty hands. A salt-worn shamshir lies at the foot of the mountain stairs. Beneath the mountain, two passages lead from a dry cistern to the keys of a sealed door. Learn what the stone remembers before you face دودزاد.
 
 HAMOON is a single-player survival action RPG for desktop browsers, rendered with Canvas 2D and built with Vite. Dialogue is in Persian. The title menu and controls are in English.
+
+Version 1.1.0 adds painted character and creature sprites, directional attacks and spellcasting, illustrated terrain, and a new title screen. Press W beside the shamshir to pick it up and equip it.
 
 ## Play on Windows
 
@@ -43,3 +45,5 @@ Controls use physical key positions and work with a Persian keyboard layout. Con
 The Pages workflow builds `dist` from `main`. Relative Vite asset paths support project subdirectories. Game art, dialogue, maps, music, and sound effects were created for HAMOON. The Persian ney voice is an original Web Audio synthesis and performance. It combines filtered breath, reed-like resonance, and pitch bends. Runtime audio is generated locally.
 
 Persian typography uses locally bundled Vazirmatn by the Vazirmatn Project Authors, under the SIL Open Font License 1.1. [Vazirmatn project](https://github.com/rastikerdar/vazirmatn) · [Bundled license](public/licenses/vazirmatn-OFL.txt)
+
+Title typography uses Cinzel under the SIL Open Font License 1.1. [Bundled license](public/licenses/cinzel-OFL.txt)

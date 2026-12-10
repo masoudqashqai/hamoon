@@ -44,8 +44,7 @@ body {
 
 #view {
   display: block;
-  image-rendering: pixelated;
-  image-rendering: crisp-edges;
+  background: #171320 url(./art/cover.webp) center / cover;
 }
 
 #interface {
@@ -202,51 +201,51 @@ kbd {
   background: #130f1ab8;
 }
 
-.veil.mode-title { place-items: center start; background: transparent; }
+.veil.mode-title { place-items: center start; }
 .title-panel {
-  width: min(44%, 34em);
-  padding-left: 6.35cqw;
-  margin-bottom: 1cqw;
+  width: 43%;
+  padding-left: 6.7cqw;
 }
-
+.veil.mode-title {
+  background: linear-gradient(90deg, #100e1be6 1%, #161122a6 35%, transparent 65%);
+}
+.title-persian {
+  width: max-content;
+  font: 400 3.1cqw/1.1 Vazirmatn, Tahoma, sans-serif;
+  color: #e2ae74;
+  margin: 0 0 .45cqw .15cqw;
+}
+.title-panel h1 {
+  margin: 0;
+  color: #ffebc8;
+  font: 600 7.1cqw/1 Cinzel, Georgia, serif;
+  letter-spacing: -.055em;
+  text-shadow: 0 2px 14px #150f19;
+}
 .title-mark {
   display: flex;
   align-items: center;
-  gap: .82em;
-  margin-bottom: .95em;
-  font: 700 clamp(8px, .92cqw, 14px)/1 ui-monospace, Consolas, monospace;
-  letter-spacing: .22em;
-  color: #e0b789;
-}
-
-.title-mark i {
-  width: .58em;
-  height: .58em;
-  border: 1px solid #e0b789;
-  transform: rotate(45deg);
-}
-
-.title-panel h1 {
-  margin: 0;
-  color: #f2ddba;
-  font: 800 clamp(30px, 8.22cqw, 148px)/.93 Georgia, "Times New Roman", serif;
-  letter-spacing: -.082em;
-  text-shadow: .023em .031em #4b323e;
-}
-
-.title-persian {
+  gap: 1em;
+  margin: 1.05cqw 0 3.15cqw;
   width: max-content;
-  margin-top: .13em;
-  color: #d2a27b;
-  font: 400 clamp(18px, 4.05cqw, 70px)/1.15 Vazirmatn, Tahoma, sans-serif;
+  color: #dfb98e;
+  font: 600 .96cqw/1.2 Cinzel, Georgia, serif;
+  text-transform: uppercase;
+  letter-spacing: .24em;
 }
-
-.title-rule {
-  width: min(90%, 23em);
-  height: 1px;
-  margin: 1.45em 0 .76em;
-  background: linear-gradient(90deg, #c49069ad, #c4906920);
+.title-mark i { width: 2.4em; height: 1px; background: #cf9a65a6; }
+.mode-title .key-hint, .release-version {
+  position: absolute;
+  bottom: 3cqw;
+  margin: 0;
 }
+.mode-title .key-hint { left: 6.7cqw; }
+.release-version { right: 3cqw; font: 500 .9cqw/1 ui-monospace, monospace; color: #f0dcc1; text-shadow: 0 1px 3px #211322; }
+.title-panel .menu-options { width: 84%; gap: .3cqw; }
+.item-icon { width: 1.45em; height: 1.45em; display: inline-grid; place-items: center; flex: none; }
+.item-icon i { display: block; background-repeat: no-repeat; }
+.menu-row .item-icon + .choice-label { margin-right: auto; }
+.load-error { display: grid; place-content: center; background: #211a24e0; text-align: center; }
 
 .menu-panel {
   width: min(68%, 42em);
@@ -314,8 +313,21 @@ kbd {
 .menu-row.selected::before, .menu-row:not(:disabled):hover::before { background: #f1ac7b; }
 .menu-row:disabled { color: #c8b7a5; opacity: .45; }
 .menu-row:disabled .choice-detail { display: none; }
-.title-panel .menu-row { min-height: 2.27em; padding-left: 1.25em; background: #211b27b0; }
-.title-panel .menu-row.selected, .title-panel .menu-row:not(:disabled):hover { background: linear-gradient(90deg, #684447e8, #443241dc); }
+.title-panel .menu-row {
+  min-height: 3.15cqw;
+  padding: .5cqw 1cqw .5cqw 1.8cqw;
+  border: 0;
+  border-left: 2px solid transparent;
+  background: linear-gradient(90deg, #171320aa, transparent);
+  font: 600 1.42cqw/1.25 Cinzel, Georgia, serif;
+}
+.title-panel .menu-row.selected, .title-panel .menu-row:not(:disabled):hover {
+  border-left-color: #eabe7c;
+  background: linear-gradient(90deg, #a06e444f, #a06e4400);
+  color: #fff0d4;
+}
+.title-panel .menu-row::before { left: .67cqw; }
+.title-panel .menu-row:disabled { opacity: .53; }
 .title-panel .choice-detail { display: none; }
 
 .key-hint {
@@ -343,7 +355,6 @@ kbd {
 @media (max-aspect-ratio: 1/1) {
   .menu-panel { width: 84%; padding: .9em 1.15em; }
   .title-panel h1 { font-size: 8.3cqw; }
-  .title-rule { margin: .42em 0; }
   .title-panel .menu-row { min-height: 1.65em; }
   .title-panel { width: 50%; }
   .title-mark { margin-bottom: .43em; }

@@ -151,6 +151,7 @@ function buildDungeon() {
     object('dry-cistern', 'landmark', 48, 37, { name: 'Dry cistern', story: 'cistern', landmark: 'cistern' }),
     object('left-return', 'landmark', 44, 42, { name: 'Kiln air shaft', landmark: 'grate' }),
     object('right-return', 'landmark', 52, 42, { name: 'Qanat steps', landmark: 'steps' }),
+    object('starter-sword', 'item', 48, 65, { name: 'Salt-worn shamshir', hint: 'Pick up the shamshir', item: 'sword', durability: 18 }),
     object('descent-health', 'item', 52, 58, { name: 'Health flask', item: 'health' }),
     object('cistern-mana', 'item', 51, 36, { name: 'Mana flask', item: 'mana' }),
 

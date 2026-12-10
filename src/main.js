@@ -1,5 +1,7 @@
 import '@fontsource/vazirmatn/arabic-400.css';
+import '@fontsource/cinzel/latin-600.css';
 import './style.css';
+import { artReady } from './art.js';
 import { Game } from './game.js';
 import { attachInput } from './input.js';
 import { createAudio } from './audio.js';
@@ -24,4 +26,15 @@ function frame(now) {
   renderInterface();
   requestAnimationFrame(frame);
 }
-requestAnimationFrame(frame);
+artReady.then(() => {
+  last = performance.now();
+  requestAnimationFrame(frame);
+}).catch(() => {
+  const panel = document.querySelector('#interface');
+  panel.className = 'load-error';
+  panel.textContent = 'The game artwork could not be loaded. ';
+  const retry = document.createElement('button');
+  retry.textContent = 'Retry';
+  retry.onclick = () => location.reload();
+  panel.append(retry);
+});
