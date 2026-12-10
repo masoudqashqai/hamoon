@@ -8,14 +8,14 @@ HAMOON is a single-player survival action RPG for desktop browsers, rendered wit
 
 ## Play on Windows
 
-With Node.js 24 installed, run these commands in PowerShell:
+Install Node.js 24 and open PowerShell in the project folder.
 
 ```powershell
 npm.cmd ci
 npm.cmd run dev
 ```
 
-Open the localhost address Vite prints. To build and serve the production bundle locally:
+Open the localhost address Vite prints. These commands build and serve the production bundle locally.
 
 ```powershell
 npm.cmd run build
