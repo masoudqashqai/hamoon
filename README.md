@@ -1,0 +1,45 @@
+# HAMOON | هامون
+
+[Play HAMOON](https://masoudqashqai.github.io/hamoon/)
+
+Hamoon wakes at the edge of a salt flat with a chipped mask and a worn sword. Beneath the mountain, two passages lead from a dry cistern to the keys of a sealed door. Learn what the stone remembers before you face دودزاد.
+
+HAMOON is a single-player survival action RPG for desktop browsers, rendered with Canvas 2D and built with Vite. Dialogue is in Persian. The title menu and controls are in English.
+
+## Play on Windows
+
+With Node.js 24 installed, run these commands in PowerShell:
+
+```powershell
+npm.cmd ci
+npm.cmd run dev
+```
+
+Open the localhost address Vite prints. To build and serve the production bundle locally:
+
+```powershell
+npm.cmd run build
+npm.cmd run preview
+```
+
+## Keyboard
+
+| Key | Action |
+| --- | --- |
+| Arrows | Move and aim. Hamoon keeps facing the last direction. |
+| D / E | Strike / cycle weapons |
+| A / Q | Cast / cycle learned spells |
+| W | Talk, read, collect, open, or advance dialogue |
+| S | Drink the selected flask |
+| Space | Dodge |
+| I | Inventory and flask quick slot |
+| Esc | Pause or close a menu |
+| Arrows / Enter | Navigate / confirm menu items |
+
+Controls use physical key positions and work with a Persian keyboard layout. Continue loads the last milestone in the same browser. Spell and key pickups persist through death. After dying, press Enter to return to the cistern. Audio begins after a key press or click. Mute and volume are under Audio in the title or pause menu.
+
+## Build and credits
+
+The Pages workflow builds `dist` from `main`. Relative Vite asset paths support project subdirectories. Game art, dialogue, maps, music, and sound effects were created for HAMOON. The Persian ney voice is an original Web Audio synthesis and performance. It combines filtered breath, reed-like resonance, and pitch bends. Runtime audio is generated locally.
+
+Persian typography uses locally bundled Vazirmatn by the Vazirmatn Project Authors, under the SIL Open Font License 1.1. [Vazirmatn project](https://github.com/rastikerdar/vazirmatn) · [Bundled license](public/licenses/vazirmatn-OFL.txt)

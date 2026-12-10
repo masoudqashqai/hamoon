@@ -1,0 +1,17 @@
+{
+  "name": "hamoon",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "devDependencies": {
+    "vite": "^8.4.2"
+  },
+  "dependencies": {
+    "@fontsource/vazirmatn": "^5.3.1"
+  }
+}
