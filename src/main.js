@@ -18,10 +18,13 @@ const renderInterface = createInterface(document.querySelector('#interface'), ga
 
 let last = performance.now();
 function frame(now) {
-  const dt = Math.min(1 / 30, (now - last) / 1000);
+  const dt = Math.min(.1, Math.max(0, (now - last) / 1000));
   last = now;
-  game.update(dt, input);
-  input.endFrame();
+  const steps = Math.max(1, Math.ceil(dt * 30));
+  for (let i = 0; i < steps; i++) {
+    game.update(dt / steps, input);
+    input.endFrame();
+  }
   render(game, dt);
   renderInterface();
   requestAnimationFrame(frame);

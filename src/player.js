@@ -1,19 +1,19 @@
 export const WEAPONS = Object.freeze({
-  sword: Object.freeze({ name: 'Sword', damage: 21, reach: 40, arc: 2.15, startup: 0.105, active: 0.12, recovery: 0.265, durability: 34, stagger: 0.08 }),
-  axe: Object.freeze({ name: 'Axe', damage: 34, reach: 47, arc: 2.55, startup: 0.23, active: 0.15, recovery: 0.365, durability: 24, stagger: 0.23 }),
-  fist: Object.freeze({ name: 'Unarmed', damage: 7, reach: 25, arc: 1.65, startup: 0.08, active: 0.09, recovery: 0.19, durability: 0, stagger: 0 }),
+  sword: Object.freeze({ name: 'Sword', damage: 21, reach: 40, arc: 2.15, startup: 0.075, active: 0.105, recovery: 0.21, durability: 34, stagger: 0.08 }),
+  axe: Object.freeze({ name: 'Axe', damage: 34, reach: 47, arc: 2.55, startup: 0.195, active: 0.14, recovery: 0.305, durability: 24, stagger: 0.23 }),
+  fist: Object.freeze({ name: 'Unarmed', damage: 7, reach: 25, arc: 1.65, startup: 0.065, active: 0.08, recovery: 0.15, durability: 0, stagger: 0 }),
 });
 
 export const SPELLS = Object.freeze({
-  fire: Object.freeze({ name: 'Fire', damage: 27, cost: 12, speed: 285, range: 270, color: '#fc9950', startup: 0.12, recovery: 0.22, stagger: 0.12, slow: 0 }),
-  ice: Object.freeze({ name: 'Ice', damage: 15, cost: 9, speed: 225, range: 290, color: '#9cf5ef', startup: 0.145, recovery: 0.23, stagger: 0.035, slow: 2.8 }),
+  fire: Object.freeze({ name: 'Fire', damage: 27, cost: 12, speed: 285, range: 270, color: '#fc9950', startup: 0.095, recovery: 0.18, stagger: 0.12, slow: 0 }),
+  ice: Object.freeze({ name: 'Ice', damage: 15, cost: 9, speed: 225, range: 290, color: '#9cf5ef', startup: 0.11, recovery: 0.19, stagger: 0.035, slow: 2.8 }),
 });
 
 const FISTS = Object.freeze({ id: 'fists', kind: 'fist', durability: null });
 const LOW_DURABILITY = 5;
 const PLAYER_RADIUS = 9;
 const BASE_SPEED = 133;
-const DODGE = Object.freeze({ startup: 0, active: 0.19, recovery: 0.22, speed: 318 });
+const DODGE = Object.freeze({ startup: 0, active: 0.19, recovery: 0.17, speed: 318 });
 const FLASK = Object.freeze({ startup: 0.27, active: 0, recovery: 0.22 });
 
 function stats(level) {
@@ -401,8 +401,8 @@ export function updatePlayer(game, dt, input) {
   }
   player.moving = distance > 0.05;
   if (action) action.moving = player.moving;
-  player.walk += distance / 4;
   if (player.moving && !dashing && !knocked) {
+    player.walk += distance / 4;
     player.stepDistance += distance;
     if (player.stepDistance >= 30) {
       player.stepDistance %= 30;

@@ -48,6 +48,7 @@ export class Game {
     this.projectiles = [];
     this.particles = [];
     this.effects = [];
+    this.footprints = [];
     this.cameraSnap = true;
     this.target = null;
     this.gateSequence = null;
@@ -95,6 +96,15 @@ export class Game {
 
   emit(name, data = {}) {
     this.audio.emit(name, data);
+    if (name === 'step' && this.scene === 'desert') {
+      const { faceX, faceY } = this.player;
+      const side = -(this.footprints.at(-1)?.side ?? 1);
+      this.footprints.push({
+        x: data.x - faceY * side * 2.6, y: data.y + faceX * side * 2.6,
+        angle: Math.atan2(faceY, faceX), side, time: this.time, salt: data.surface === 'salt',
+      });
+      if (this.footprints.length > 24) this.footprints.shift();
+    }
     if (['sword-hit', 'axe-hit', 'fist-hit', 'fire-hit', 'ice-hit', 'weapon-break'].includes(name)) {
       this.effects.push({ kind: name, x: data.x, y: data.y, age: 0 });
     }
@@ -228,7 +238,7 @@ export class Game {
         this.projectiles.length = 0;
         this.cameraSnap = true;
         this.emit('shortcut');
-        this.tell('Dry cistern');
+        this.speak(object.story);
         this.save();
         break;
       case 'ending':

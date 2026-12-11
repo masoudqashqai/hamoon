@@ -1,3 +1,4 @@
+import { STORY } from './story.js';
 import { equipped, SPELLS, WEAPONS } from './player.js';
 
 import { itemIcon } from './art.js';
@@ -135,7 +136,7 @@ export function createInterface(root, game) {
     speechSignature = signature;
     const line = speech.lines[speech.index];
     dialogue.querySelector('.dialogue-speaker').textContent = line.speaker;
-    dialogue.querySelector('.dialogue-text').textContent = `«${line.text}»`;
+    dialogue.querySelector('.dialogue-text').textContent = line.text;
     dialogue.querySelector('.dialogue-step').textContent = `${speech.index + 1} / ${speech.lines.length}`;
   }
 
@@ -169,7 +170,7 @@ export function createInterface(root, game) {
       panel.append(element('h2', '', TITLES[mode]));
       if (mode === 'confirm') panel.append(element('p', 'menu-description', 'A new game replaces your saved journey.'));
       if (mode === 'complete') {
-        const line = element('p', 'ending-line', 'این خط روی دستش... خودم این در رو بستم؟');
+        const line = element('p', 'ending-line', STORY.ending.at(-1).text);
         line.lang = 'fa';
         line.dir = 'rtl';
         panel.append(line);
