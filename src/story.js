@@ -2,6 +2,24 @@ const hamoon = 'هامون';
 const oldMan = 'پیرِ نمکزار';
 const inscription = 'سنگ‌نوشته';
 
+export const JOURNAL_TITLES = {
+  opening: 'گرهِ نقاب',
+  oldman: 'نامی نزد پیر',
+  oldmanAgain: 'دو نشانِ راه',
+  saltRidge: 'شیارِ نمکزار',
+  cistern: 'بانگِ دو چاه',
+  crackedKiln: 'شکافِ کوره',
+  fire: 'سنگ‌نوشتهٔ آتش',
+  ashLift: 'دست بر چرخ',
+  returnKiln: 'بازگشت از کوره',
+  hangingBucket: 'دلوِ خشک',
+  ice: 'سنگ‌نوشتهٔ یخ',
+  sluiceDial: 'ماهیِ سنگی',
+  returnWater: 'پلّه‌های کاریز',
+  gate: 'آواز از پسِ در',
+  ending: 'دستِ کلیددار',
+};
+
 export const STORY = {
   opening: [
     { speaker: hamoon, text: 'جای گره هنوز بر انگشتم پیداست. بندِ نقاب را به دستِ خویش بسته‌ام. از که روی می‌پوشیدم؟' },

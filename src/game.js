@@ -5,7 +5,7 @@ import {
   learnSpell, resetPlayer, playerProgress,
 } from './player.js';
 import { spawnEnemy, updateEnemies, hitEnemy } from './enemies.js';
-import { readSave, writeSave } from './save.js';
+import { readSave, restoreJournal, writeSave } from './save.js';
 
 const KEYS = ['copper', 'stone'];
 const REST = { gateOpen: false, arenaLocked: false, copperTurn: false, stoneTurn: false, met: false, won: false };
@@ -19,6 +19,7 @@ export class Game {
   constructor(audio) {
     this.audio = audio;
     this.saved = readSave();
+    this.journal = {};
     this.time = 0;
     this.mode = 'title';
     this.selection = this.saved ? 1 : 0;
@@ -59,6 +60,8 @@ export class Game {
   }
 
   start(saved = null) {
+    this.saved = saved;
+    this.journal = restoreJournal(saved);
     this.enter(saved?.scene || 'desert', saved);
     this.mode = 'play';
     this.dialogue = null;
@@ -89,6 +92,7 @@ export class Game {
       flags: { ...this.flags, arenaLocked: false },
       collected: [...this.collected], defeated: retry ? [] : [...this.defeated],
       checkpoint: this.checkpoint,
+      journal: { ...this.journal },
       progress, ending: Boolean(this.ending),
     };
     writeSave(this.saved);
@@ -164,11 +168,25 @@ export class Game {
     const lines = STORY[id];
     if (!lines?.length) { done?.(); return; }
     this.dialogue = { id, lines, index: 0, done };
+    this.rememberLine();
+  }
+
+  rememberLine() {
+    const { id, index } = this.dialogue;
+    const revealed = index + 1;
+    if ((this.journal[id] ?? 0) >= revealed) return;
+    this.journal[id] = revealed;
+    // Keep discoveries across reloads without moving the last gameplay checkpoint.
+    if (this.saved) {
+      this.saved = { ...this.saved, journal: { ...this.journal } };
+      writeSave(this.saved);
+    }
   }
 
   advanceDialogue() {
     const dialogue = this.dialogue;
     if (++dialogue.index < dialogue.lines.length) {
+      this.rememberLine();
       this.emit('dialogue');
       return;
     }
@@ -335,6 +353,7 @@ export class Game {
     this.effects = this.effects.filter((effect) => effect.age < .42);
     if (this.frost && (this.frost.age += dt) > 1.1) this.frost = null;
     if (input.pressed('Escape')) { this.setMenu('pause'); return; }
+    if (input.pressed('KeyJ')) { this.submenu('journal'); return; }
     if (this.dialogue) {
       if (input.pressed('KeyW') || input.pressed('Enter')) this.advanceDialogue();
       return;
@@ -415,6 +434,12 @@ export class Game {
   }
 
   updateMenu(input) {
+    if (this.mode === 'journal') {
+      if (input.pressed('Escape') || input.pressed('KeyJ')) this.setMenu(this.returnMenu);
+      else if (input.pressed(GAME_KEYS.left)) this.turnJournal(-1);
+      else if (input.pressed(GAME_KEYS.right)) this.turnJournal(1);
+      return;
+    }
     if (input.pressed('Escape')) {
       if (['settings', 'controls'].includes(this.mode)) this.setMenu(this.returnMenu);
       else if (this.mode === 'confirm') this.setMenu('title');
@@ -444,6 +469,14 @@ export class Game {
   submenu(mode) {
     this.returnMenu = this.mode;
     this.setMenu(mode);
+    if (mode === 'journal') this.selection = Math.max(0, Object.keys(this.journal).length - 1);
+  }
+
+  turnJournal(direction) {
+    const index = this.selection + direction;
+    if (index < 0 || index >= Object.keys(this.journal).length) return;
+    this.selection = index;
+    this.emit('menu');
   }
 
   menuItems() {
@@ -459,7 +492,8 @@ export class Game {
     if (this.mode === 'confirm') return [row('Keep current journey', () => this.setMenu('title')), row('Start a new game', () => this.start())];
     if (this.mode === 'pause') return [
       row('Resume', () => this.setMenu('play')), row('Inventory', () => this.setMenu('inventory')),
-      row('Audio', settings), row('Controls', controls), row('Main menu', () => this.setMenu('title')),
+      row('Audio', settings), row('Controls', controls), row('Journal', () => this.submenu('journal')),
+      row('Main menu', () => this.setMenu('title')),
     ];
     if (this.mode === 'controls') return [row('Back', () => this.setMenu(this.returnMenu))];
     if (this.mode === 'settings') {
@@ -484,7 +518,9 @@ export class Game {
       }, `×${player.flasks[key]}`) }));
       return [...flasks, ...weapons, row('Back to game', () => this.setMenu('play'))];
     }
-    if (this.mode === 'complete') return [row('Main menu', () => this.setMenu('title'))];
+    if (this.mode === 'complete') return [
+      row('Main menu', () => this.setMenu('title')), row('Journal', () => this.submenu('journal')),
+    ];
     return [];
   }
 }

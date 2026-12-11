@@ -35,10 +35,13 @@ npm.cmd run preview
 | S | Drink the selected flask |
 | Space | Dodge |
 | I | Inventory and flask quick slot |
+| J | Open or close Hamoon's journal. Use the left and right arrows to browse entries. |
 | Esc | Pause or close a menu |
 | Arrows / Enter | Navigate / confirm menu items |
 
 Controls use physical key positions and work with a Persian keyboard layout. Continue loads the last milestone in the same browser. Spell and key pickups persist through death. After dying, press Enter to return to the cistern. Audio begins after a key press or click. Mute and volume are under Audio in the title or pause menu.
+
+The journal keeps the Persian dialogue and inscriptions you have seen, including discoveries from the salt flat. You can also open it from the pause menu or the ending screen. Older saves recover entries that can be identified from story milestones.
 
 ## Build and credits
 

@@ -1,4 +1,4 @@
-import { STORY } from './story.js';
+import { JOURNAL_TITLES, STORY } from './story.js';
 import { equipped, SPELLS, WEAPONS } from './player.js';
 
 import { itemIcon } from './art.js';
@@ -9,7 +9,7 @@ const CONTROLS = [
   [['D'], 'Strike'], [['E'], 'Switch weapon'],
   [['A'], 'Cast'], [['Q'], 'Switch spell'],
   [['W'], 'Interact'], [['S'], 'Use flask'],
-  [['I'], 'Inventory'], [['Esc'], 'Pause or back'],
+  [['I'], 'Inventory'], [['J'], 'Journal'], [['Esc'], 'Pause or back'],
   [['↑', '↓'], 'Select'], [['Enter'], 'Confirm'],
 ];
 
@@ -27,6 +27,43 @@ function element(tag, className, content) {
   if (className) node.className = className;
   if (content !== undefined) node.textContent = content;
   return node;
+}
+
+function drawJournal(panel, game) {
+  const entries = Object.keys(game.journal);
+  const id = entries[game.selection];
+  const header = element('header', 'journal-header');
+  header.append(element('h2', '', 'Journal'));
+  if (id) header.append(element('span', 'journal-count', `${game.selection + 1} / ${entries.length}`));
+  const page = element('article', 'journal-page');
+  page.tabIndex = 0;
+  if (id) {
+    page.lang = 'fa';
+    page.dir = 'rtl';
+    const title = element('h3', '', JOURNAL_TITLES[id]);
+    title.id = 'journal-title';
+    page.setAttribute('aria-labelledby', title.id);
+    page.append(title);
+    for (const { speaker, text } of STORY[id].slice(0, game.journal[id])) {
+      const line = element('p', 'journal-line');
+      line.append(element('span', 'journal-speaker', speaker), document.createTextNode(text));
+      page.append(line);
+    }
+  } else {
+    page.append(element('p', '', 'The first words you hear or read will appear here.'));
+  }
+  const nav = element('nav', 'journal-nav');
+  nav.setAttribute('aria-label', 'Journal navigation');
+  for (const [action, label, key] of [['earlier', 'Earlier', '←'], ['back', 'Back', 'Esc'], ['later', 'Later', '→']]) {
+    const button = element('button', '');
+    button.type = 'button';
+    button.dataset.journal = action;
+    button.disabled = (action === 'earlier' && game.selection === 0)
+      || (action === 'later' && game.selection >= entries.length - 1);
+    button.append(element('kbd', '', key), document.createTextNode(label));
+    nav.append(button);
+  }
+  panel.append(header, page, nav);
 }
 
 function playerObjective(game) {
@@ -89,9 +126,21 @@ export function createInterface(root, game) {
   let speechSignature = '';
 
   dialogue.addEventListener('click', () => { if (game.dialogue && game.mode === 'play') game.advanceDialogue(); });
+  end.addEventListener('keydown', (event) => {
+    if (game.mode !== 'journal') return;
+    // Let the article scroll and native buttons activate with the keyboard.
+    const scrolling = event.target.closest('.journal-page') && ['ArrowUp', 'ArrowDown'].includes(event.code);
+    const activating = event.target.closest('button') && ['Enter', 'Space'].includes(event.code);
+    if (scrolling || activating) event.stopPropagation();
+  });
   end.addEventListener('click', (event) => {
     const button = event.target.closest('button');
     if (!button) return;
+    if (button.dataset.journal) {
+      if (button.dataset.journal === 'back') game.setMenu(game.returnMenu);
+      else game.turnJournal(button.dataset.journal === 'earlier' ? -1 : 1);
+      return;
+    }
     if (button.dataset.retry !== undefined) { if (game.deadTimer > 1.05) game.respawn(); return; }
     if (button.dataset.index !== undefined) game.activate(Number(button.dataset.index));
   });
@@ -150,8 +199,15 @@ export function createInterface(root, game) {
     if (signature === menuSignature) return;
     menuSignature = signature;
     end.className = `veil mode-${mode}`;
+    const focusedAction = document.activeElement?.dataset.journal;
     const panel = element('div', mode === 'title' ? 'title-panel' : 'menu-panel');
     end.replaceChildren(panel);
+    if (mode === 'journal') {
+      drawJournal(panel, game);
+      const focus = [...panel.querySelectorAll('button:enabled')].find(button => button.dataset.journal === focusedAction);
+      (focus || panel.querySelector('.journal-page')).focus({ preventScroll: true });
+      return;
+    }
     if (mode === 'title') {
       panel.innerHTML = `
         <div class="title-persian" lang="fa" dir="rtl">هامون</div>
@@ -177,7 +233,7 @@ export function createInterface(root, game) {
       }
       if (mode === 'controls' || mode === 'pause') {
         const controls = element('div', 'control-reference');
-        controls.innerHTML = mode === 'pause' ? `<div class="bindings compact">${CONTROLS.slice(0, 10).map(([keys, label]) => command(keys, label)).join('')}</div>` : controlList;
+        controls.innerHTML = mode === 'pause' ? `<div class="bindings compact">${CONTROLS.slice(0, -2).map(([keys, label]) => command(keys, label)).join('')}</div>` : controlList;
         panel.append(controls);
       }
       if (mode === 'inventory') panel.append(element('p', 'menu-description', 'Select a flask for the quick slot or equip a weapon.'));

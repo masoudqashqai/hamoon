@@ -1,6 +1,6 @@
 const USED = new Set([
   'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Enter', 'Escape',
-  'KeyA', 'KeyQ', 'KeyD', 'KeyE', 'KeyW', 'KeyS', 'KeyI', 'Space',
+  'KeyA', 'KeyQ', 'KeyD', 'KeyE', 'KeyW', 'KeyS', 'KeyI', 'KeyJ', 'Space',
 ]);
 
 export function attachInput(onGesture, onBlur) {
