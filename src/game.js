@@ -39,6 +39,16 @@ export class Game {
     this.defeated = new Set(saved?.defeated);
     const position = saved?.position || this.world.spawn;
     this.player = createPlayer(position.x, position.y, saved?.progress);
+    // Older milestones can be inside what is now the stone rim of a well or kiln.
+    if (saved?.position && this.world.furnishings?.some(obj => distance(obj, position) < 52)
+      && this.blocked(position.x, position.y, this.player.radius)) {
+      const spots = [];
+      for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) {
+        spots.push({ x: position.x + dx * TILE, y: position.y + dy * TILE });
+      }
+      spots.sort((a, b) => distance(a, position) - distance(b, position));
+      Object.assign(this.player, spots.find(p => !this.blocked(p.x, p.y, this.player.radius)) || this.world.spawn);
+    }
     // The first release equipped this same sword at the beginning of a journey.
     for (const weapon of this.player.weapons) this.collected.add(weapon.id);
     if (this.player.hp <= 0) this.player.hp = this.player.maxHp;
@@ -53,6 +63,7 @@ export class Game {
     this.cameraSnap = true;
     this.target = null;
     this.gateSequence = null;
+    this.atMouth = false;
     this.frost = null;
     this.opening = null;
     this.victoryTime = this.flags.won ? 0 : null;
@@ -101,11 +112,8 @@ export class Game {
   emit(name, data = {}) {
     this.audio.emit(name, data);
     if (name === 'step' && this.scene === 'desert') {
-      const { faceX, faceY } = this.player;
-      const side = -(this.footprints.at(-1)?.side ?? 1);
       this.footprints.push({
-        x: data.x - faceY * side * 2.6, y: data.y + faceX * side * 2.6,
-        angle: Math.atan2(faceY, faceX), side, time: this.time, salt: data.surface === 'salt',
+        ...data, time: this.time, salt: data.surface === 'salt',
       });
       if (this.footprints.length > 24) this.footprints.shift();
     }
@@ -158,9 +166,9 @@ export class Game {
 
   interactable() {
     return this.activeObjects()
-      .filter((object) => object.type !== 'threshold' && (object.type !== 'landmark' || object.story))
+      .filter((object) => object.type !== 'threshold' && object.type !== 'entrance' && (object.type !== 'landmark' || object.story))
       .map((object) => [object, distance(object, this.player)])
-      .filter(([object, gap]) => gap < (['gate', 'entrance'].includes(object.type) ? 58 : 36))
+      .filter(([object, gap]) => gap < (object.type === 'gate' ? 58 : 36))
       .sort((a, b) => a[1] - b[1])[0]?.[0] || null;
   }
 
@@ -204,13 +212,6 @@ export class Game {
           this.save();
         });
         break;
-      case 'entrance':
-        if (!this.flags.met) { this.tell('The old man is waiting at the foot of the mountain'); break; }
-        this.emit('threshold');
-        this.enter('dungeon', { flags: this.flags, progress: playerProgress(player) });
-        this.tell('Beneath the mountain', 3.5);
-        this.save();
-        break;
       case 'checkpoint':
         this.checkpoint = true;
         player.hp = player.maxHp;
@@ -249,14 +250,15 @@ export class Game {
         break;
       case 'shortcut':
         if (object.requires && !player.keys.includes(object.requires)) {
-          this.tell('The latch is beyond reach');
+          this.tell(object.requires === 'stone' ? 'The stair gate needs the pale stone key' : 'The shaft hatch needs the copper key');
           break;
         }
         Object.assign(player, object.destination, { action: null });
         this.projectiles.length = 0;
         this.cameraSnap = true;
         this.emit('shortcut');
-        this.speak(object.story);
+        if (object.story) this.speak(object.story);
+        else this.tell(object.requires === 'stone' ? 'Eastern qanat' : 'Western kiln');
         this.save();
         break;
       case 'ending':
@@ -392,7 +394,20 @@ export class Game {
       this.save(true);
       return;
     }
-    if (this.scene !== 'dungeon') return;
+    if (this.scene === 'desert') {
+      const mouth = this.world.objects.find(obj => obj.type === 'entrance');
+      const atMouth = Math.abs(player.x - mouth.x) <= 23 && Math.abs(player.y - mouth.y) <= 22;
+      if (atMouth && this.flags.met) {
+        this.emit('threshold');
+        this.enter('dungeon', { flags: this.flags, progress: playerProgress(player) });
+        this.tell('Beneath the mountain', 3.5);
+        this.save();
+      } else if (atMouth && !this.atMouth) {
+        this.tell('The old man is waiting at the foot of the mountain');
+      }
+      this.atMouth = atMouth;
+      return;
+    }
     if (!this.checkpoint && distance(player, this.world.checkpoint) < 56) {
       this.checkpoint = true;
       this.tell('Cistern checkpoint reached');

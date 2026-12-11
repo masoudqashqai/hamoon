@@ -1,3 +1,5 @@
+import { footfall, STRIDE } from './gait.js';
+
 export const WEAPONS = Object.freeze({
   sword: Object.freeze({ name: 'Sword', damage: 21, reach: 40, arc: 2.15, startup: 0.075, active: 0.105, recovery: 0.21, durability: 34, stagger: 0.08 }),
   axe: Object.freeze({ name: 'Axe', damage: 34, reach: 47, arc: 2.55, startup: 0.195, active: 0.14, recovery: 0.305, durability: 24, stagger: 0.23 }),
@@ -55,7 +57,7 @@ export function createPlayer(x, y, saved = {}) {
     flasks: { health: saved.flasks?.health ?? 1, mana: saved.flasks?.mana ?? 0 },
     quick: saved.quick === 'mana' ? 'mana' : 'health',
     keys: [...(saved.keys ?? [])],
-    walk: 0, moving: false, stepDistance: 0,
+    runDistance: 0, moving: false, gaitWeight: 0, travelX: 0, travelY: -1,
     action: null, hurt: 0, invulnerable: 0, recoilX: 0, recoilY: 0,
     manaQuiet: 0, buffered: null,
   };
@@ -78,7 +80,8 @@ export function resetPlayer(game, x, y) {
     x, y, faceX: 0, faceY: -1,
     hp: player.maxHp, mana: player.maxMana,
     action: null, hurt: 0, invulnerable: 0.65, recoilX: 0, recoilY: 0,
-    manaQuiet: 0, moving: false, walk: 0, stepDistance: 0, buffered: null,
+    moving: false, runDistance: 0, gaitWeight: 0,
+    manaQuiet: 0, buffered: null,
   });
   game.projectiles.length = 0;
   return player;
@@ -383,6 +386,7 @@ export function updatePlayer(game, dt, input) {
   const action = player.action;
   const dashing = action?.kind === 'dodge' && action.elapsed < action.active;
   const knocked = player.hurt > 0.1;
+  const startX = player.x, startY = player.y;
   let distance = 0;
   if (dashing) {
     distance = movePlayer(game, action.faceX * DODGE.speed * dt, action.faceY * DODGE.speed * dt);
@@ -401,12 +405,18 @@ export function updatePlayer(game, dt, input) {
   }
   player.moving = distance > 0.05;
   if (action) action.moving = player.moving;
-  if (player.moving && !dashing && !knocked) {
-    player.walk += distance / 4;
-    player.stepDistance += distance;
-    if (player.stepDistance >= 30) {
-      player.stepDistance %= 30;
-      game.emit('step', { x: player.x, y: player.y, surface: game.surfaceAt?.(player.x, player.y) ?? 'stone' });
+  const striding = player.moving && !dashing && !knocked;
+  player.gaitWeight = striding ? 1 : Math.max(0, player.gaitWeight - dt * 10);
+  if (striding) {
+    player.travelX = (player.x - startX) / distance;
+    player.travelY = (player.y - startY) / distance;
+    const halfStride = STRIDE / 2;
+    const previous = Math.floor(player.runDistance / halfStride);
+    player.runDistance += distance;
+    const step = Math.floor(player.runDistance / halfStride);
+    if (step > previous) {
+      const mark = footfall(player, { x: player.travelX, y: player.travelY }, step % 2 ? -1 : 1, player.runDistance % halfStride);
+      game.emit('step', { ...mark, surface: game.surfaceAt?.(mark.x, mark.y) ?? 'stone' });
     }
   }
   updateAction(game, dt);

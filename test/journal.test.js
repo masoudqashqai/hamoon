@@ -34,7 +34,8 @@ test('the journal travels into the mountain, through death and Continue, and res
   game.start();
   game.interact(find(game, 'old-man'));
   while (game.dialogue) game.advanceDialogue();
-  game.interact(find(game, 'mountain'));
+  Object.assign(game.player, { x: find(game, 'mountain').x, y: find(game, 'mountain').y });
+  game.checkMilestones(1 / 60);
   game.interact(find(game, 'fire-inscription'));
   game.advanceDialogue();
   game.advanceDialogue();

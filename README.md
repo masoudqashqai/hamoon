@@ -6,7 +6,7 @@ Hamoon wakes at the edge of a salt flat with a chipped mask and empty hands. A s
 
 HAMOON is a single-player survival action RPG for desktop browsers, rendered with Canvas 2D and built with Vite. Dialogue is in Persian. The title menu and controls are in English.
 
-Version 1.2.0 adds a tilted view of the salt flats and vaults, footprints in the sand, and longer movement cycles for Hamoon and the creatures. The blind elder guides Hamoon in classical Persian. Press W beside the shamshir to pick it up and equip it.
+Version 1.3.0 rebuilds Hamoon's movement and action poses around a cracked clay mask with an incised lotus. His boots plant with each stride, leaving prints in the salt. Speak to the blind elder, then walk into the mountain fissure to enter. Press W beside the shamshir to pick it up. At the cistern, the copper key opens the kiln shaft and the pale stone key opens the qanat stairs. Both passages work in either direction.
 
 ## Play on Windows
 

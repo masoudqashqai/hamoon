@@ -1,12 +1,12 @@
 import { createDungeonArt } from './dungeon-art.js';
 import { TILE } from './world.js';
-import { equipped, handPosition, SPELLS, swingOffset, WEAPONS } from './player.js';
+import { handPosition, SPELLS } from './player.js';
+import { GROUND_SCALE_Y } from './gait.js';
+import { createHeroPainter } from './hero.js';
 import { cover, sand, paintSurface, sprite } from './art.js';
 
 const TAU = Math.PI * 2;
 const SCENE_INK = '#18131a';
-// Foreshorten distances on the ground, keeping the height of standing figures.
-const GROUND_SCALE_Y = .76;
 
 function upright(ctx, groundY, draw) {
   ctx.save();
@@ -215,117 +215,9 @@ function shaft(ctx, x, y, time) {
   ctx.restore();
 }
 
-function facing(dx, dy) {
-  if (Math.abs(dx) < .38) return dy < 0 ? 'N' : 'S';
-  if (Math.abs(dy) < .38) return 'E';
-  return dy < 0 ? 'NE' : 'SE';
-}
-
-function heldTool(ctx, kind, x, y, direction, size) {
-  // The atlas shows each grip at the lower left and each blade pointing up-right.
-  sprite(ctx, kind, x, y, { width: size, anchor: .09, base: .91, rotation: direction + Math.PI / 4 });
-}
-
-const heroGait = ['1', '1to2', '2to1', '2', '2to3', '3to2', '3', '3to4', '4to3', '4', '4to1', '1to4'];
-const handOffsets = [4, 6, 8, 3];
-
-function paintPlayer(ctx, player, time, opening, dead, light, shadowPass = false) {
-  const { action, x, y } = player;
-  const { faceX: dx, faceY: dy } = action || player;
-  const dir = facing(dx, dy), flip = dx < -.38;
-  const aim = Math.atan2(dy, dx);
-  const kind = action?.weapon ?? equipped(player).kind;
-  const elapsed = action?.elapsed ?? 0;
-  let pose = 'idle', stretch = 1, rotation = 0, lift = 0, thrust = 0;
-
-  if (action?.kind === 'melee') {
-    const windup = elapsed < action.startup;
-    const cut = elapsed < action.startup + action.active;
-    if (kind === 'sword') pose = windup ? 'windup' : cut ? 'cut' : 'follow';
-    else if (kind === 'axe') pose = windup ? 'axeWindup' : cut ? 'axeCut' : 'axeFollow';
-    else pose = cut && !windup ? 'reach' : 'brace';
-    const activeTime = Math.max(0, Math.min(1, (elapsed - action.startup) / action.active));
-    const returnTime = Math.max(0, (elapsed - action.startup - action.active) / action.recovery);
-    thrust = windup ? -1.6 * elapsed / action.startup
-      : cut ? -1.6 + 5.1 * Math.sin(activeTime * Math.PI / 2) : 3.5 * (1 - returnTime);
-    if (!shadowPass && kind !== 'fist' && !windup && cut) {
-      const current = aim + swingOffset(action);
-      const previous = aim + swingOffset(action, Math.max(action.startup, elapsed - .05));
-      const radius = WEAPONS[kind].reach * .84;
-      ctx.save();
-      ctx.translate(x + dx * thrust, y - 24);
-      ctx.scale(1, .53);
-      ctx.beginPath();
-      ctx.arc(0, 0, radius, current, previous);
-      ctx.arc(0, 0, radius - 1.5, previous, current, true);
-      ctx.closePath();
-      ctx.fillStyle = kind === 'axe' ? '#ffd791a6' : '#f7eed4a3';
-      ctx.fill();
-      ctx.restore();
-    }
-  } else if (action?.kind === 'cast') {
-    pose = elapsed < action.startup ? 'focus' : 'release';
-    thrust = elapsed < action.startup ? -1 : 2;
-  } else if (action?.kind === 'flask') {
-    pose = 'focus';
-  } else if (action?.kind === 'dodge') {
-    pose = elapsed < action.active ? 'roll' : 'kneel';
-    const turn = Math.min(1, elapsed / action.active);
-    rotation = (dx < 0 ? -1 : 1) * turn * TAU;
-    lift = Math.sin(turn * Math.PI) * 8;
-    stretch = .78 + .22 * Math.min(1, Math.max(0, elapsed - action.active) / action.recovery);
-  }
-  if (dead || opening !== null) {
-    const rise = dead ? 0 : Math.min(1, Math.max(0, (opening - .4) / .86));
-    rotation = -1.35 * (1 - rise);
-    stretch = .65 + .35 * rise;
-    pose = rise < 1 ? 'kneel' : 'idle';
-  }
-  // walk accumulates one unit per four world pixels. Two 30-pixel footfalls
-  // complete a cycle, so the passing poses stay aligned with the step sounds.
-  const cycle = player.walk / 15 % 1;
-  const gait = player.moving ? heroGait[Math.floor(cycle * heroGait.length)] : '0';
-  const frame = pose === 'idle' ? dir + gait : dir + '-' + pose;
-  const bob = player.moving ? -.95 * Math.sin(cycle * TAU) ** 2 : Math.sin(time * 3.2) * .36;
-  const px = x + dx * thrust, py = y + dy * thrust - lift + bob;
-  if (shadowPass) {
-    // Rolls pivot around the torso, 17 pixels above the standing foot.
-    const footHeight = lift - bob + 17 * (1 - Math.cos(rotation));
-    const footX = px - 17 * Math.sin(rotation);
-    shadow(ctx, x, y + 1, 11, 4, '#21132497');
-    sprite(ctx, frame, footX + footHeight * light.dx, y + dy * thrust + footHeight * light.dy, { scale: .425, flip, rotation, stretch, light, shadowOnly: true });
-    return;
-  }
-  ctx.save();
-  ctx.translate(px, py - 17);
-  ctx.rotate(rotation);
-  if (player.hurt > 0) ctx.globalAlpha = .68 + .32 * Math.abs(Math.cos(time * 44));
-  sprite(ctx, frame, 0, 17, { scale: .425, flip, stretch, light });
-  ctx.restore();
-  if (dead || opening !== null || action?.kind === 'dodge') return;
-  const sign = flip ? -1 : 1;
-  if (action?.kind === 'cast') {
-    const releasing = elapsed >= action.startup;
-    const size = releasing ? Math.max(0, 9 * (1 - (elapsed - action.startup) / action.recovery)) : 3 + 8 * elapsed / action.startup;
-    const cx = releasing ? px + (dir === 'N' || dir === 'S' ? 12 : 20) * sign : px + sign * 3;
-    const cy = py - (dir === 'N' ? 31 : 25);
-    glow(ctx, cx, cy, size + 4, SPELLS[action.spell].color + 'cf');
-    if (!releasing) {
-      sparkleLight(ctx, cx, cy, size * .5, SPELLS[action.spell].color);
-    }
-  } else if (action?.kind === 'flask') {
-    sprite(ctx, action.flask, px + sign * 5, py - 26, { height: 9, rotation: -.35 * sign });
-  } else if (kind !== 'fist' && !action) {
-    const step = cycle * 4, key = Math.floor(step);
-    const hand = player.moving ? handOffsets[key] + (handOffsets[(key + 1) % 4] - handOffsets[key]) * (step - key) : 4;
-    heldTool(ctx, kind, px + sign * hand, py - 16, flip ? 2.15 : .99, 17);
-  }
-}
-
 const objectArt = {
   cistern: ['cistern', 79], kiln: ['kiln', 56], bucket: ['bucket', 32],
-  grate: ['grate', 30], steps: ['steps', 37], salt: ['saltRidge', 86],
-  'ash-lift': ['bucket', 35], 'sluice-dial': ['sluice', 43],
+  salt: ['saltRidge', 86], winch: ['winch', 38], 'sluice-dial': ['sluice', 43],
   entrance: ['fissure', 103], ending: ['carving', 81], checkpoint: ['brazier', 30],
 };
 
@@ -333,12 +225,13 @@ function paintObject(ctx, b, obj, game, light, shadowPass = false) {
   const { x, y, type } = obj;
   if (type === 'threshold') return;
   const wave = Math.sin(game.time * 2.6 + x);
-  let name, width, base = .94, hover = 0;
+  let name, width, base = .94;
+  const lyingFlat = type === 'key' || type === 'item' && ['sword', 'axe'].includes(obj.item);
   if (type === 'item' || type === 'key') {
     name = obj.item || obj.key;
     width = { sword: 26, axe: 26, health: 12, mana: 8, copper: 18, stone: 18 }[name];
-    hover = 2 + wave * 1.7;
-    if (!shadowPass) sparkle(b, x + width * .5, y - 15 - hover, '#ffdc9b', 1.8);
+    base = lyingFlat ? .54 : 1;
+    if (!shadowPass && wave > .65) sparkle(b, x + width * .3, y - 3, '#ffdc9b', 1.6);
   } else if (type === 'gate') {
     name = !game.flags.gateOpen || game.flags.arenaLocked ? 'gateShut' : 'gateOpen';
     width = TILE * 3;
@@ -355,15 +248,14 @@ function paintObject(ctx, b, obj, game, light, shadowPass = false) {
     if (!shadowPass && type === 'checkpoint') glow(ctx, x, y - 10, 34 + wave * 2, '#ffc37584');
   }
   if (shadowPass) {
-    if (name === 'grate') return;
-    shadow(ctx, x + 1, y - width * .035, width * .48, Math.max(2, width * .13), '#26192186');
-    if (name !== 'cistern' && name !== 'saltRidge') {
-      sprite(ctx, name, x + hover * light.dx, y + hover * light.dy, { width, base, light, shadowOnly: true });
+    if (type === 'ending') return;
+    shadow(ctx, x, y - width * .035, width * .48, Math.max(2, width * .13), '#241723b5');
+    if (!lyingFlat && name !== 'cistern' && name !== 'saltRidge') {
+      sprite(ctx, name, x, y, { width, base, light, shadowOnly: true });
     }
     return;
   }
-  // The grate lies flush with the cistern floor.
-  sprite(ctx, name, x, y - hover, { width, base, light, stretch: name === 'grate' ? .64 : 1 });
+  sprite(ctx, name, x, y, { width, base, light, stretch: lyingFlat ? .58 : 1 });
   if (type === 'gate' && name === 'gateShut') {
     if (game.flags.copperTurn) glow(ctx, x - 13, y - 34, 8, '#ffb858c4');
     if (game.flags.stoneTurn) glow(ctx, x + 13, y - 34, 8, '#d3ffe2ce');
@@ -536,6 +428,7 @@ function locator(b, game, cameraX, cameraY, width, height) {
 export function createRenderer(canvas) {
   const ctx = canvas.getContext('2d', { alpha: false });
   const b = brush(ctx);
+  const prepareHero = createHeroPainter();
   const { width, height } = canvas;
   let desertMap, dungeon;
   let cameraX = 0;
@@ -638,10 +531,16 @@ export function createRenderer(canvas) {
     if (!desert) ctx.clip(dungeon.interior);
     for (const obj of objects) {
       const light = lighting(obj);
+      if (obj.type === 'shortcut') {
+        const open = player.keys.includes(obj.requires);
+        const stairs = obj.landmark === 'steps';
+        const name = stairs ? (open ? 'stairwell' : 'stairGrille') : (open ? 'kilnHatch' : 'grate');
+        sprite(ctx, name, obj.x, obj.y, { width: stairs ? 38 : 32, base: .52, light, stretch: .78 });
+        continue;
+      }
       paintObject(ctx, b, obj, game, light, true);
       const draw = () => paintObject(ctx, b, obj, game, light);
-      if (obj.landmark === 'grate' && obj.id !== 'ash-lift') draw();
-      else actors.push([obj.y, () => upright(ctx, obj.y, draw)]);
+      actors.push([obj.y, () => upright(ctx, obj.y, draw)]);
     }
     const enemies = [...new Set([...game.enemies, game.boss].filter(Boolean))].filter((enemy) => !enemy.dead && onScreen(enemy));
     for (const enemy of enemies) {
@@ -651,8 +550,14 @@ export function createRenderer(canvas) {
     }
     const playerLight = lighting(player);
     const dead = game.mode === 'dead';
-    paintPlayer(ctx, player, time, opening, dead, playerLight, true);
-    actors.push([player.y, () => upright(ctx, player.y, () => paintPlayer(ctx, player, time, opening, dead, playerLight))]);
+    const hero = prepareHero(player, time, opening, dead, playerLight);
+    hero.shadow(ctx);
+    shadow(ctx, player.x, player.y, 10, 4.7, '#21172588');
+    for (const foot of hero.feet) {
+      const ink = foot.lift < 1 ? '#1b1416dd' : '#251b2245';
+      shadow(ctx, player.x + foot.x, player.y + foot.y, 4.5, 2.3, ink);
+    }
+    actors.push([player.y, () => upright(ctx, player.y, () => hero.draw(ctx))]);
     for (const enemy of enemies) attackTell(ctx, enemy);
     ctx.restore();
     for (const shot of game.projectiles) {

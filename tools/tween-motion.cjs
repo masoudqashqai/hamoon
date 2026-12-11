@@ -7,7 +7,6 @@ const sharp = require('sharp');
 const fs = require('node:fs/promises');
 const frames = require('../src/art/motion.json');
 const output = 'src/art/';
-const hero = ['S', 'SE', 'E', 'NE', 'N'];
 const creatures = ['skeleton', 'snake', 'rat', 'bat', 'spider', 'scorpion', 'boss'];
 const clamp = (x, max) => Math.max(0, Math.min(max, x));
 
@@ -79,10 +78,10 @@ function warp(source, target, w, h) {
 async function build() {
   const layers=[], entries={};
   let left=2, top=2, rowH=0;
-  for (const name of [...hero,...creatures]) {
-    const isHero=hero.includes(name), base=isHero?1:.93;
+  for (const name of creatures) {
+    const base=.93;
     // Ground creatures return via the passing pose. Track each edge once in both directions.
-    const pairs=isHero?[[1,2],[2,3],[3,4],[4,1]]:[[0,1],[1,2]];
+    const pairs=[[0,1],[1,2]];
     for(const [a,b] of pairs) {
       const keys=[frames[name+a],frames[name+b]];
       const ax=Math.ceil(Math.max(...keys.map(k=>k[2]*k[4])))+2;
