@@ -2,7 +2,7 @@ import { createDungeonArt } from './dungeon-art.js';
 import { TILE } from './world.js';
 import { handPosition, SPELLS } from './player.js';
 import { GROUND_SCALE_Y } from './gait.js';
-import { createHeroPainter } from './hero.js';
+import { heroFrame } from './hero.js';
 import { cover, sand, paintSurface, sprite } from './art.js';
 
 const TAU = Math.PI * 2;
@@ -428,7 +428,6 @@ function locator(b, game, cameraX, cameraY, width, height) {
 export function createRenderer(canvas) {
   const ctx = canvas.getContext('2d', { alpha: false });
   const b = brush(ctx);
-  const prepareHero = createHeroPainter();
   const { width, height } = canvas;
   let desertMap, dungeon;
   let cameraX = 0;
@@ -550,13 +549,10 @@ export function createRenderer(canvas) {
     }
     const playerLight = lighting(player);
     const dead = game.mode === 'dead';
-    const hero = prepareHero(player, time, opening, dead, playerLight);
+    const hero = heroFrame(player, time, opening, dead, playerLight);
     hero.shadow(ctx);
     shadow(ctx, player.x, player.y, 10, 4.7, '#21172588');
-    for (const foot of hero.feet) {
-      const ink = foot.lift < 1 ? '#1b1416dd' : '#251b2245';
-      shadow(ctx, player.x + foot.x, player.y + foot.y, 4.5, 2.3, ink);
-    }
+    shadow(ctx, hero.footX, player.y, 4.5, 2.2, hero.flight > .5 ? '#251b2266' : '#1b1416c7');
     actors.push([player.y, () => upright(ctx, player.y, () => hero.draw(ctx))]);
     for (const enemy of enemies) attackTell(ctx, enemy);
     ctx.restore();

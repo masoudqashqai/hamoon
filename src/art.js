@@ -10,6 +10,7 @@ import courtUrl from './art/courts.webp';
 import wallUrl from './art/vault-walls.webp';
 import frames from './art/frames.json';
 import heroUrl from './art/hamoon.webp';
+import heroFrames from './art/hamoon.json';
 
 function loadImage(url) {
   const img = new Image();
@@ -18,17 +19,17 @@ function loadImage(url) {
 }
 
 const atlas = loadImage(atlasUrl);
-export const heroParts = loadImage(heroUrl);
+const hero = loadImage(heroUrl);
 export const cover = loadImage(coverUrl);
 export const sand = loadImage(sandUrl);
 const masonry = loadImage(masonryUrl);
 const motion = loadImage(motionUrl);
 const tweens = loadImage(tweenUrl);
-const poseFrames = { ...frames, ...motionFrames, ...tweenFrames };
-const sheetFor = name => tweenFrames[name] ? tweens : motionFrames[name] ? motion : atlas;
+const poseFrames = { ...frames, ...motionFrames, ...tweenFrames, ...heroFrames };
+const sheetFor = name => heroFrames[name] ? hero : tweenFrames[name] ? tweens : motionFrames[name] ? motion : atlas;
 export const courts = loadImage(courtUrl);
 export const wallFaces = loadImage(wallUrl);
-export const artReady = Promise.all([cover, atlas, heroParts, sand, masonry, courts, wallFaces, motion, tweens].map(image => image.decode()));
+export const artReady = Promise.all([cover, atlas, hero, sand, masonry, courts, wallFaces, motion, tweens].map(image => image.decode()));
 
 // Small masks are cached per pose. Project its actual outline onto the floor and
 // glaze the side facing the strongest light without tinting transparent pixels.

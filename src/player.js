@@ -57,7 +57,7 @@ export function createPlayer(x, y, saved = {}) {
     flasks: { health: saved.flasks?.health ?? 1, mana: saved.flasks?.mana ?? 0 },
     quick: saved.quick === 'mana' ? 'mana' : 'health',
     keys: [...(saved.keys ?? [])],
-    runDistance: 0, moving: false, gaitWeight: 0, travelX: 0, travelY: -1,
+    runDistance: 0, moving: false, travelX: 0, travelY: -1,
     action: null, hurt: 0, invulnerable: 0, recoilX: 0, recoilY: 0,
     manaQuiet: 0, buffered: null,
   };
@@ -80,7 +80,7 @@ export function resetPlayer(game, x, y) {
     x, y, faceX: 0, faceY: -1,
     hp: player.maxHp, mana: player.maxMana,
     action: null, hurt: 0, invulnerable: 0.65, recoilX: 0, recoilY: 0,
-    moving: false, runDistance: 0, gaitWeight: 0,
+    moving: false, runDistance: 0,
     manaQuiet: 0, buffered: null,
   });
   game.projectiles.length = 0;
@@ -406,7 +406,6 @@ export function updatePlayer(game, dt, input) {
   player.moving = distance > 0.05;
   if (action) action.moving = player.moving;
   const striding = player.moving && !dashing && !knocked;
-  player.gaitWeight = striding ? 1 : Math.max(0, player.gaitWeight - dt * 10);
   if (striding) {
     player.travelX = (player.x - startX) / distance;
     player.travelY = (player.y - startY) / distance;

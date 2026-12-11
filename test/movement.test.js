@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Game } from '../src/game.js';
-import { STRIDE, runningFoot } from '../src/gait.js';
+import { facingName, footfall, HERO_SCALE, runningFrame, STRIDE } from '../src/gait.js';
+import frames from '../src/art/hamoon.json' with { type: 'json' };
 import { TILE } from '../src/world.js';
 
 const arrows = { held: key => key === 'ArrowUp', pressed: () => false };
@@ -9,17 +10,23 @@ const find = (game, id) => game.world.objects.find(object => object.id === id);
 const at = (game, object) => Object.assign(game.player, { x: object.x, y: object.y });
 const make = () => new Game({ emit() {}, update() {} });
 
-test('both soles stay fixed in world space throughout their stance', () => {
-  for (const side of [-1, 1]) {
-    const start = side === 1 ? 0 : STRIDE / 2;
-    const heel = start + runningFoot(start, side).forward;
-    for (let distance = start; distance <= start + STRIDE * .41; distance += .25) {
-      const foot = runningFoot(distance, side);
-      assert.equal(foot.height, 0);
-      assert.ok(Math.abs(distance + foot.forward - heel) < .000001);
+test('all eight facings have independent run drawings and both footfalls land under their painted boot', () => {
+  const drawings = new Set();
+  for (const [i, dir] of ['E', 'SE', 'S', 'SW', 'W', 'NW', 'N', 'NE'].entries()) {
+    const travel = { x: Math.cos(i * Math.PI / 4), y: Math.sin(i * Math.PI / 4) };
+    assert.equal(facingName(travel.x, travel.y), dir);
+    for (let frame = 0; frame < 8; frame++) {
+      assert.equal(runningFrame(STRIDE + STRIDE * frame / 8), frame);
+      drawings.add(frames[dir + '/run' + frame].slice(0, 4).join());
     }
-    assert.ok(runningFoot(start + STRIDE * .65, side).height > 6);
+    for (const [side, index] of [[1, 0], [-1, 4]]) {
+      const [, , width, , pivot, sole] = frames[dir + '/run' + index];
+      const mark = footfall({ x: 100 + travel.x * 2, y: 80 + travel.y * 2 }, travel, side, 2);
+      assert.ok(Math.abs(mark.x - (100 + (sole - pivot) * width * HERO_SCALE)) < .00001);
+      assert.equal(mark.y, 80);
+    }
   }
+  assert.equal(drawings.size, 64);
 });
 
 test('walking through the fissure enters once, after the elder, without an interact press', () => {

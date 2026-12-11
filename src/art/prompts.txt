@@ -26,3 +26,32 @@ Edit the supplied HAMOON painted title screen illustration. Preserve its exact w
 Cistern passages and winch · sprites.webp
 
 Stylized concept art, a single transparent 2 by 2 game environment prop atlas for HAMOON, an ancient Persian underground aqueduct and kiln. Four separate fully painted cutouts with generous clear gutters inside an equal square 2 by 2 grid. Same painterly historical fantasy game style, warm worn limestone, muted earth and occasional oxidized turquoise, overhead orthographic three-quarter view. Top left: a shallow rectangular stairwell CUT INTO THE GROUND, inset rim almost flush, seven narrow stone steps descending away from the viewer into black underground darkness; see interior treads, no arch over the steps, no rear door, no raised tower, no block pedestal. Top right: the same shape of recessed stone stairwell sealed from above by a tarnished bronze barred iron grille with a small turquoise stone lock. Bottom left: a square stone-lined kiln access hatch FLUSH IN THE FLOOR with a dark opening and a short iron ladder inside, russet brick lip. Bottom right: a compact freestanding wooden lifting winch from an abandoned Persian kiln, crank handle, spool wrapped with rope suspended between two short posts, ash dust on base, an artisan object's clear silhouette. No scenery, ground plane, floating drop shadows, labels, text, characters or background. Real transparent margins between all objects. Each object entirely isolated and complete.
+
+
+HAMOON 1.4.0 · Whole-body paintings from the built-in ImageGen tool · hamoon.webp
+
+The atlas has one painting per facing and pose. Registration and hand anchors are stored in hamoon.json. The launch illustration served as the first identity reference and the resulting standing painting as the turnaround reference.
+
+Paint a complete professional whole-body 2D RPG character animation sheet for Hamoon. The reference is costume, face-mask and color identity only. Depict a lean, broad-shouldered ADULT Persian traveler, realistic 7 to 7.5 heads tall, compact head, substantial rib cage, strong athletic thighs and calves and practical boots. Layered mid-thigh indigo coat, turquoise-gold embroidered trim, rust scarf, dark wavy hair, wrapped forearms. Dusty muted ochre-clay mask with an incised Persian lotus over the brow; a SINGLE hairline fracture confined to his anatomical LEFT cheek, the right cheek is smooth intact fired clay. Every sprite is a NEW fully painted indivisible head-to-toe figure, connected anatomy, soft painterly edges in a richly shaded classic hand-painted action RPG sprite style. Fixed slightly elevated orthographic camera, light above-left, same outfit/size/body proportions from first to last frame. DIRECTION. TRUE TRANSPARENT background with NO ground, cast shadow, text, lines or effects. EXACT regular grid of FOUR columns by FIVE rows, exactly 20 separate complete figures, generous empty gutter between figures. Center each figure in its cell, keep a consistent foot baseline in each row, NO cropping; reserve generous margins for fallen figure. Do not draw any weapons; closed grip on striking hand.
+Rows 1 and 2 are EIGHT SUCCESSIVE exposures of one believable, athletic running cycle, smooth weight transfer, compact arm counter-swing, relaxed shoulders, bent elbows, torso leans forward from ankles. Row 1 left to right: (1) right foot reaches forward to land, left leg trailing; (2) right foot bears weight underneath as knee compresses and left heel folds; (3) left knee passes forward, right heel lifting; (4) right toe pushes off behind as left knee drives. Row 2 left to right: (5) opposite contact, LEFT foot now lands forward, right behind; (6) left knee compresses as right heel recovers; (7) right knee passes left; (8) left pushes off as right knee drives. Show a clearly different silhouette for each exposure. Keep feet close to floor, visible two legs, natural fabric follow-through. No straight-pole arms, no extreme splits or chibi styling.
+Row 3 left to right: (9) relaxed standing idle, both boots down, hands by belt; (10) poised one-hand strike windup, right fist raised near shoulder; (11) strong forward thrust right fist extended in direction of gaze, planted forward boot; (12) one-hand low crossed-body follow-through.
+Row 4: (13) heavy two-handed backswing both fists close over one shoulder; (14) heavy low two-handed cleave finish; (15) casting focus both hands cupped at chest; (16) releasing spell with LEFT palm extended in facing direction.
+Row 5: (17) drinking with right hand held at mask, no vessel drawn; (18) compact forward tumble curled low; (19) recovering on one knee; (20) collapsed lying low on the ground, full body in cell. Crouched or fallen poses naturally occupy less height; do not magnify them.
+
+S · Direct front view. He runs SOUTH straight toward the camera. The single fine crack is on screen RIGHT (his own left cheek), screen-left cheek immaculate.
+
+SW · Front three-quarter view pointing diagonally DOWN and LEFT on the screen. See his anatomical LEFT cheek which carries the single crack.
+
+W · Exact side profile moving to screen LEFT. We see his anatomical LEFT cheek with the only crack. All gazes, noses and planted leading toes point LEFT.
+
+NW · Rear three-quarter view going diagonally UP and LEFT on the screen. Mostly back and hair; only a sliver of his anatomical left cheek may be visible.
+
+N · Direct rear view, running NORTH away from the viewer. See the back of his black hair and indigo coat on every pose, no visible face or mask.
+
+NE · Rear three-quarter view going diagonally UP and RIGHT on the screen. Mostly back and hair; visible right temple of mask is smooth and completely uncracked.
+
+E · Exact side profile moving to screen RIGHT. We see his anatomical RIGHT cheek. This cheek is PERFECTLY SMOOTH with NO crack. All gazes, noses and leading toes point RIGHT.
+
+SE · Front three-quarter view pointing diagonally DOWN and RIGHT on the screen. Mostly see his anatomical RIGHT cheek which is entirely uncracked. The crack is hidden on the far left cheek.
+
+Cheek detail · A single small asymmetrical, diagonal hairline fracture for an ancient Persian terracotta face mask, as a game texture decal on a perfectly transparent background. Show only the irregular dark umber fissure with one short side fork. The texture is baked into the visible left cheek.
